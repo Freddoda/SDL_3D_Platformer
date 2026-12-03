@@ -208,7 +208,8 @@ int main(int argc, char* argv[]){
     SDL_Window* window; 
     
     bool done = false;
-    SDL_Init(SDL_INIT_VIDEO);              // Initialize SDL3
+    SDL_Init(SDL_INIT_VIDEO);
+    SDL_ShaderCross_Init();
 
     const bool *keys = SDL_GetKeyboardState(NULL);
     float mouseX;
@@ -268,5 +269,6 @@ int main(int argc, char* argv[]){
     SDL_DestroyWindow(window);
     SDL_DestroyGPUDevice(gpu);
     SDL_Quit();
+    SDL_ShaderCross_Quit();
     return 0;
 }

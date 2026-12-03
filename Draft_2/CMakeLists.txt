@@ -9,6 +9,25 @@ target_link_libraries(3D PRIVATE SDL3::SDL3)
 find_package(SDL3_shadercross REQUIRED)
 target_link_libraries(3D PRIVATE SDL3_shadercross::SDL3_shadercross)
 
+add_custom_command(TARGET 3D POST_BUILD
+    TARGET 3D POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/3d_draft_2_shader.hlsl"
+        "${CMAKE_CURRENT_BINARY_DIR}/3D_shader.hlsl"
+)
+
+if(WIN32)
+    add_custom_command(TARGET 3D POST_BUILD
+    TARGET 3D POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/dxcompiler/dxcompiler.dll"
+        "${CMAKE_CURRENT_BINARY_DIR}/dxcompiler.dll"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/dxcompiler/dxil.dll"
+        "${CMAKE_CURRENT_BINARY_DIR}/dxil.dll"
+    )
+endif()
+
 include(CTest)
 enable_testing()
 

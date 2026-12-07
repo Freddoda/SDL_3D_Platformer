@@ -23,3 +23,7 @@ struct Polygon{
     Line side3;
     Line normalVect;
 };
+
+void main(){
+    //write shader, also change return & args
+}

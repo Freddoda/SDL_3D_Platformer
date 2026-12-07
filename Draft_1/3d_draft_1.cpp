@@ -265,7 +265,7 @@ class Camera{
                 rays.push_back(Ray{Line{Vect3d{posX,posY,posZ},
                     Vect3d{static_cast<float>(visDist*std::cos(Pi::pi*((angleA+(n1*FOV/wSize)-FOV/2)/180.f))*std::cos(Pi::pi*((angleB+(n2*FOV/wSize)-FOV/2)/180.f))), 
                         static_cast<float>(visDist*std::cos(Pi::pi*((angleA+(n1*FOV/wSize)-FOV/2)/180.f))*std::sin(Pi::pi*((angleB+(n2*FOV/wSize)-FOV/2)/180.f))), 
-                        static_cast<float>(visDist*std::sin(Pi::pi*((angleA+(n1*FOV/wSize)-FOV/2)/180.f)))}}, NULL, false});
+                        static_cast<float>(visDist*std::sin(Pi::pi*((angleA+(n1*FOV/wSize)-FOV/2)/180.f)))}}, 0.f, false});
             }
         }
 

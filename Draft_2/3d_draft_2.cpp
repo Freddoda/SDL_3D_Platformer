@@ -175,6 +175,25 @@ class Program{
     int wSize;
     Camera camera;
     Objectholder objectHolder;
+    SDL_GPUGraphicsPipeline* pipeline; 
+
+    SDL_GPUShader* createShader(SDL_GPUDevice* gpu, std::string hlslSource){
+        size_t hlslSize = 0;
+        SDL_ShaderCross_HLSL_Info hlslInfo = {(char*)SDL_LoadFile(hlslSource.c_str(), &hlslSize), "main", NULL, NULL, SDL_SHADERCROSS_SHADERSTAGE_VERTEX, 0};
+        size_t spirVsize = 0;
+        void* spirVcode = SDL_ShaderCross_CompileSPIRVFromHLSL(&hlslInfo, &spirVsize);
+
+        SDL_ShaderCross_GraphicsShaderMetadata* metadata = SDL_ShaderCross_ReflectGraphicsSPIRV((const Uint8*) spirVcode, spirVsize, 0);
+
+        SDL_ShaderCross_SPIRV_Info spirVinfo = {(const Uint8*) spirVcode, spirVsize, "main", SDL_SHADERCROSS_SHADERSTAGE_VERTEX};
+
+        SDL_GPUShader* shader = SDL_ShaderCross_CompileGraphicsShaderFromSPIRV(gpu, &spirVinfo, &metadata->resource_info, 0);
+
+        SDL_free(metadata);
+        SDL_free(spirVcode);
+
+        return shader;
+    }
 
     public:
     Program(int windowSize){
@@ -182,6 +201,21 @@ class Program{
         camera = Camera(0, 0, 0, 0, 0);
         objectHolder = Objectholder();
         objectHolder.givePolys(std::vector<Polygon>{Polygon(Vect3d{0,0,0},Vect3d{0,20,30},Vect3d{40,0,20})});
+    }
+
+    void createPipeline(SDL_GPUDevice* gpu, std::string vertSource, std::string fragSource){
+        SDL_GPUShader* vertshader = createShader(gpu, vertSource);
+        SDL_GPUShader* fragshader = createShader(gpu, fragSource);
+
+        SDL_GPUGraphicsPipelineCreateInfo pipelineInfo = {vertshader, fragshader};
+        pipeline = SDL_CreateGPUGraphicsPipeline(gpu, &pipelineInfo);
+
+        SDL_ReleaseGPUShader(gpu, vertshader);
+        SDL_ReleaseGPUShader(gpu, fragshader);
+    }
+
+    void destroyPipeline(SDL_GPUDevice* gpu){
+        SDL_ReleaseGPUGraphicsPipeline(gpu, pipeline);
     }
 
     void update(const bool *keys, float mouseX, float mouseY, Uint32 mButtons, SDL_Window* window){
@@ -205,7 +239,7 @@ class Program{
 
 int main(int argc, char* argv[]){
     SDL_GPUDevice* gpu;
-    SDL_Window* window; 
+    SDL_Window* window;
     
     bool done = false;
     SDL_Init(SDL_INIT_VIDEO);
@@ -236,6 +270,8 @@ int main(int argc, char* argv[]){
     }
     SDL_ClaimWindowForGPUDevice(gpu, window);
 
+    program.createPipeline(gpu, std::string(SDL_GetBasePath())+"3D_vertshader.hlsl", std::string(SDL_GetBasePath())+"3D_fragshader.hlsl");
+
     SDL_WarpMouseInWindow(window,static_cast<float>(windSize)/2,static_cast<float>(windSize)/2);
 
     while (!done) {
@@ -265,6 +301,7 @@ int main(int argc, char* argv[]){
         }
     }
 
+    program.destroyPipeline(gpu);
 
     SDL_DestroyWindow(window);
     SDL_DestroyGPUDevice(gpu);

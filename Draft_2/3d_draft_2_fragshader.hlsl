@@ -1,6 +1,6 @@
 struct Vertex{
-    float pos[3];
-    float col[4];
+    float3 pos : TEXCOORD0;
+    float4 col : TEXCOORD1;
 };
 
 struct Vect3d{
@@ -27,6 +27,6 @@ struct Polygon{
     Line normalVect;
 };
 
-void main(){
+void main(Vertex input){
     //write shader, also change return & args
 }

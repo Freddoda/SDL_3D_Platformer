@@ -12,6 +12,11 @@ namespace Pi{
     const double pi = 3.14159265359;
 }
 
+struct Vertex {
+    float pos[3];
+    float col[4];
+};
+
 struct Vect3d{
     float x;
     float y;
@@ -177,15 +182,15 @@ class Program{
     Objectholder objectHolder;
     SDL_GPUGraphicsPipeline* pipeline; 
 
-    SDL_GPUShader* createShader(SDL_GPUDevice* gpu, std::string hlslSource){
+    SDL_GPUShader* createShader(SDL_GPUDevice* gpu, std::string hlslSource, SDL_ShaderCross_ShaderStage stage){
         size_t hlslSize = 0;
-        SDL_ShaderCross_HLSL_Info hlslInfo = {(char*)SDL_LoadFile(hlslSource.c_str(), &hlslSize), "main", NULL, NULL, SDL_SHADERCROSS_SHADERSTAGE_VERTEX, 0};
+        SDL_ShaderCross_HLSL_Info hlslInfo = {(char*)SDL_LoadFile(hlslSource.c_str(), &hlslSize), "main", NULL, NULL, stage, 0};
         size_t spirVsize = 0;
         void* spirVcode = SDL_ShaderCross_CompileSPIRVFromHLSL(&hlslInfo, &spirVsize);
 
         SDL_ShaderCross_GraphicsShaderMetadata* metadata = SDL_ShaderCross_ReflectGraphicsSPIRV((const Uint8*) spirVcode, spirVsize, 0);
 
-        SDL_ShaderCross_SPIRV_Info spirVinfo = {(const Uint8*) spirVcode, spirVsize, "main", SDL_SHADERCROSS_SHADERSTAGE_VERTEX};
+        SDL_ShaderCross_SPIRV_Info spirVinfo = {(const Uint8*) spirVcode, spirVsize, "main", stage};
 
         SDL_GPUShader* shader = SDL_ShaderCross_CompileGraphicsShaderFromSPIRV(gpu, &spirVinfo, &metadata->resource_info, 0);
 
@@ -204,10 +209,14 @@ class Program{
     }
 
     void createPipeline(SDL_GPUDevice* gpu, std::string vertSource, std::string fragSource){
-        SDL_GPUShader* vertshader = createShader(gpu, vertSource);
-        SDL_GPUShader* fragshader = createShader(gpu, fragSource);
+        SDL_GPUShader* vertshader = createShader(gpu, vertSource, SDL_SHADERCROSS_SHADERSTAGE_VERTEX);
+        SDL_GPUShader* fragshader = createShader(gpu, fragSource, SDL_SHADERCROSS_SHADERSTAGE_FRAGMENT);
 
-        SDL_GPUGraphicsPipelineCreateInfo pipelineInfo = {vertshader, fragshader};
+        SDL_GPUVertexBufferDescription bufferDesc = {0, sizeof(Vertex), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0};
+        SDL_GPUVertexAttribute vertAttr[2] = { {0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, offsetof(Vertex,pos)}, {1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, offsetof(Vertex,col)} };
+        SDL_GPUGraphicsPipelineCreateInfo pipelineInfo = {vertshader, fragshader, {&bufferDesc, 1, vertAttr, 2}, 
+            SDL_GPU_PRIMITIVETYPE_TRIANGLELIST, {SDL_GPU_FILLMODE_FILL, SDL_GPU_CULLMODE_NONE, SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE},
+            {SDL_GPU_SAMPLECOUNT_1}, {.enable_depth_test = false, .enable_depth_write = false}}; //I don't think this has enough args
         pipeline = SDL_CreateGPUGraphicsPipeline(gpu, &pipelineInfo);
 
         SDL_ReleaseGPUShader(gpu, vertshader);

@@ -1,6 +1,6 @@
-struct Vertex{
-    float3 pos : TEXCOORD0;
-    float4 col : TEXCOORD1;
+struct FragShaderInput{
+    float4 pos : SV_Position;
+    float4 col : TEXCOORD0;
 };
 
 struct Vect3d{
@@ -27,6 +27,7 @@ struct Polygon{
     Line normalVect;
 };
 
-void main(Vertex input){
+float4 main(FragShaderInput input) : SV_target{
     //write shader, also change return & args
+    return input.col;
 }

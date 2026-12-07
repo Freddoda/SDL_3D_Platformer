@@ -191,9 +191,12 @@ class Program{
 
         SDL_ShaderCross_GraphicsShaderMetadata* metadata = SDL_ShaderCross_ReflectGraphicsSPIRV((const Uint8*) spirVcode, spirVsize, 0);
 
-        SDL_ShaderCross_SPIRV_Info spirVinfo = {(const Uint8*) spirVcode, spirVsize, "main", stage};
+        SDL_ShaderCross_SPIRV_Info spirVinfo = {(const Uint8*) spirVcode, spirVsize, "main", stage, 0};
 
         SDL_GPUShader* shader = SDL_ShaderCross_CompileGraphicsShaderFromSPIRV(gpu, &spirVinfo, &metadata->resource_info, 0);
+        if (!shader){
+            SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Could not create shader: %s\n", SDL_GetError());
+        }
 
         SDL_free(hlslFile);
         SDL_free(metadata);
@@ -225,6 +228,9 @@ class Program{
             {SDL_GPU_SAMPLECOUNT_1}, {.enable_depth_test = false, .enable_depth_write = false},
             {&colTarg, 1, SDL_GPU_TEXTUREFORMAT_INVALID, false}, 0}; //I don't think this has enough args
         pipeline = SDL_CreateGPUGraphicsPipeline(gpu, &pipelineInfo);
+        if (!pipeline){
+            SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Could not create shader: %s\n", SDL_GetError());
+        }
 
         SDL_ReleaseGPUShader(gpu, vertshader);
         SDL_ReleaseGPUShader(gpu, fragshader);

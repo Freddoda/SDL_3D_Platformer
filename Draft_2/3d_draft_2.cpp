@@ -170,8 +170,23 @@ class Camera{
         //add more movement options
     }
 
-    void render(SDL_GPUDevice* gpu, SDL_GPUCommandBuffer* commBuffer, Objectholder &objectHolder, int wSize){
+    void render(SDL_Window* window, SDL_GPUCommandBuffer* commBuffer, Objectholder &objectHolder, int wSize){
 
+        SDL_GPUTexture* texture; //do not free, belongs to the SDL runtime due to the next function used on it
+        SDL_WaitAndAcquireGPUSwapchainTexture(commBuffer, window, &texture, NULL, NULL);
+
+        SDL_GPUColorTargetInfo colTarg = {0};
+        if (texture!=nullptr){
+            colTarg.texture = texture;
+            colTarg.cycle = true;
+            colTarg.load_op = SDL_GPU_LOADOP_CLEAR;
+            colTarg.store_op = SDL_GPU_STOREOP_STORE;
+            colTarg.clear_color = {0.8f, 0.1f, 0.6f, 1.0f};
+        };
+
+        SDL_GPURenderPass* renderPass;
+        renderPass = SDL_BeginGPURenderPass(commBuffer, &colTarg, 1, NULL);
+        SDL_EndGPURenderPass(renderPass);
     }
 };
 
@@ -246,10 +261,10 @@ class Program{
 
     }
 
-    void draw(SDL_GPUDevice* gpu){
+    void draw(SDL_GPUDevice* gpu, SDL_Window* window){
         SDL_GPUCommandBuffer* commBuffer = SDL_AcquireGPUCommandBuffer(gpu);
 
-        camera.render(gpu, commBuffer, objectHolder, wSize);
+        camera.render(window, commBuffer, objectHolder, wSize);
 
         SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(commBuffer);
         SDL_WaitForGPUFences(gpu, true, &fence, 1);
@@ -313,7 +328,7 @@ int main(int argc, char* argv[]){
 
 
         program.update(keys, mouseX, mouseY, mButtons, window);
-        program.draw(gpu);
+        program.draw(gpu, window);
 
 
         end = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch());
